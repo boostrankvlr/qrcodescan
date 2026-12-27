@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100919">
+
+<title>Phutchuu | Payment</title>
+<link rel="icon" href="logo.png">
+
+<!-- ฟอนต์ -->
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ระบบสร้าง QR Code -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+/* =========================
+   ตั้งค่าธีมหลัก
+========================= */
+
+:root {
+    --pink: #f6a6ff;
+    --purple: #bd85ff;
+    --white: #fff5ff;
+    --muted: #c4b2d5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Kanit', sans-serif;
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at top left, #48205d, transparent 45%),
+        radial-gradient(ellipse at bottom right, #39184e, transparent 50%),
+        #100919;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+button, input {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================
+   ผีเสื้อและประกาย
+========================= */
+
+.butterfly {
+    position: absolute;
+    color: #efb3ff;
+    filter: drop-shadow(0 0 9px #da85ff);
+    pointer-events: none;
+    animation: floating 4s ease-in-out infinite;
+}
+
+.b1 {
+    top: 6%;
+    left: 6%;
+    font-size: 27px;
+}
+
+.b2 {
+    top: 17%;
+    right: 6%;
+    font-size: 20px;
+    animation-delay: 1s;
+}
+
+.b3 {
+    bottom: 8%;
+    right: 5%;
+    font-size: 24px;
+    animation-delay: 2s;
+}
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0) rotate(-10deg);
+    }
+    50% {
+        transform: translateY(-9px) rotate(10deg);
+    }
+}
+
+/* =========================
+   กล่องหลัก
+========================= */
+
+.panel {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    padding: 24px 18px;
+    border: 1px solid #b77ad76b;
+    border-radius: 26px;
+    background:
+        linear-gradient(145deg, #251431, #100b19);
+    box-shadow:
+        0 0 35px #ad59e326,
+        inset 0 0 30px #c781ff08;
+    overflow: hidden;
+}
+
+/* โลโก้ร้าน */
+
+.logo {
+    width: 86px;
+    height: 86px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 14px #d287ff80);
+}
+
+.brand {
+    margin: 8px 0 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #f5d1ff;
+}
+
+.byline {
+    font-size: 15px;
+    color: var(--purple);
+    letter-spacing: 2px;
+}
+
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+.line {
+    height: 1px;
+    margin: 15px 0;
+    background: linear-gradient(
+        90deg, transparent, #c98bf0, transparent
+    );
+}
+
+/* =========================
+   หน้ากรอกยอดเงิน
+========================= */
+
+.input-label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: #e4c5f4;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #9361b8;
+    border-radius: 14px;
+    background: #120b1c;
+    color: white;
+    text-align: center;
+    font-size: 28px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #f0b0ff;
+    box-shadow: 0 0 15px #bd85ff35;
+}
+
+.main-button {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #201029;
+    background: linear-gradient(
+        110deg, #bd85ff, #ffc2f4
+    );
+    box-shadow: 0 5px 20px #c987ff35;
+    cursor: pointer;
+}
+
+.main-button:active {
+    transform: scale(.98);
+}
+
+.small-text {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.error {
+    color: #ff9eae;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+/* =========================
+   หน้าชำระเงิน
+========================= */
+
+#paymentView {
+    padding: 18px 15px;
+}
+
+.amount-label {
+    font-size: 12px;
+    color: #d3b8e7;
+    letter-spacing: 2px;
+}
+
+.amount {
+    font-size: 38px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f4c3ff;
+    text-shadow: 0 0 20px #ca78ff65;
+    margin: 3px 0 12px;
+}
+
+/* กล่อง QR สีขาว */
+
+.qr-card {
+    width: min(100%, 252px);
+    margin: auto;
+    background: white;
+    color: #183c57;
+    padding: 12px;
+    border-radius: 17px;
+    box-shadow: 0 0 24px #c38aff35;
+}
+
+.qr-heading {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.qr-subheading {
+    font-size: 11px;
+    color: #46687c;
+    margin-bottom: 8px;
+}
+
+.qr-wrap {
+    position: relative;
+    width: 100%;
+    background: white;
+    padding: 16px;
+}
+
+#qrcode {
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+#qrcode canvas,
+#qrcode img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    image-rendering: pixelated;
+}
+
+/* ข้อความลายน้ำทับ QR
+   ใช้ตัวอักษรโปร่งใส
+   ไม่ใช้พื้นหลังทึบปิด QR */
+
+.watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 85%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    font-size: 10px;
+    line-height: 1.4;
+    font-weight: 700;
+    color: rgba(150, 30, 180, .32);
+    pointer-events: none;
+    text-align: center;
+}
+
+.qr-note {
+    font-size: 10px;
+    line-height: 1.5;
+    color: #70418a;
+    margin-top: 5px;
+}
+
+.scan-text {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 9px 0;
+}
+
+/* =========================
+   ข้อความส่งสลิป
+========================= */
+
+.slip-box {
+    padding: 9px 10px;
+    background: #d99aff0b;
+    border: 1px solid #b784d43b;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.slip-title {
+    color: #f3baff;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+/* =========================
+   เงื่อนไขการชำระเงิน
+========================= */
+
+.terms {
+    text-align: left;
+    padding: 10px 11px;
+    margin-top: 9px;
+    border-radius: 12px;
+    background: #0d0814;
+    border: 1px solid #ad76d02e;
+}
+
+.terms-title {
+    color: #edb3ff;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.terms p {
+    margin: 0;
+    color: #cdbed8;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.footer {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #bc91d6;
+    margin-top: 11px;
+}
+
+/* =========================
+   ปุ่มกลับและโหมดแคป
+========================= */
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.actions button {
+    flex: 1;
+    border: 1px solid #9164b1;
+    border-radius: 10px;
+    padding: 9px 5px;
+    color: #e9c8ff;
+    background: #251632;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.capture-mode .actions {
+    display: none;
+}
+
+.capture-mode .butterfly {
+    animation: none;
+}
+
+.capture-mode {
+    padding: 8px;
+}
+
+/* =========================
+   รองรับมือถือจอเล็ก
+========================= */
+
+@media (max-height: 780px) {
+    #paymentView {
+        padding: 12px;
+    }
+
+    #paymentView .logo {
+        width: 58px;
+        height: 58px;
+    }
+
+    #paymentView .brand {
+        font-size: 19px;
+        margin-top: 2px;
+    }
+
+    #paymentView .byline {
+        font-size: 12px;
+    }
+
+    #paymentView .line {
+        margin: 8px 0;
+    }
+
+    #paymentView .eyebrow {
+        margin-top: 6px;
+    }
+
+    .amount {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+
+    .qr-card {
+        width: min(100%, 218px);
+        padding: 9px;
+    }
+
+    .qr-wrap {
+        padding: 14px;
+    }
+
+    .scan-text {
+        margin: 5px 0;
+    }
+
+    .footer {
+        margin-top: 6px;
+    }
+}
+
+@media (max-height: 660px) {
+    body {
+        align-items: flex-start;
+    }
+
+    #paymentView .logo {
+        width: 42px;
+        height: 42px;
+    }
+
+    .qr-card {
+        width: min(100%, 185px);
+    }
+
+    .amount {
+        font-size: 27px;
+    }
+
+    .terms p {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .butterfly {
+        animation: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     หน้ากรอกยอดเงิน
+========================= -->
+
+<main id="setupView" class="panel">
+
+    <span class="butterfly b1">✧</span>
+    <span class="butterfly b2">🦋</span>
+    <span class="butterfly b3">✦</span>
+
+    <img src="logo.png" class="logo" alt="Phutchuu Logo"
+         onerror="this.hidden=true">
+
+    <h1 class="brand">BOOST RANK VALORANT</h1>
+    <div class="byline">by Phutchuu</div>
+
+    <div class="eyebrow">PAYMENT GENERATOR</div>
+
+    <div class="line"></div>
+
+    <form id="paymentForm">
+
+        <label class="input-label" for="amountInput">
+            ระบุยอดเงินที่ต้องการรับ (บาท)
+        </label>
+
+        <input
+            id="amountInput"
+            type="number"
+            inputmode="decimal"
+            placeholder="0.00"
+            min="0.01"
+            max="999999.99"
+            step="0.01"
+            required
+        >
+
+        <button type="submit" class="main-button">
+            ✦ สร้าง QR Code ชำระเงิน
+        </button>
+
+    </form>
+
+    <p id="errorMessage" class="error" role="alert"></p>
+
+    <p class="small-text">
+        ระบบสร้าง QR พร้อมเพย์แบบระบุยอดเงิน<br>
+        สำหรับใช้งานภายในร้าน Phutchuu
+    </p>
+
+    <div class="footer">
+        PHUTCHUU PAYMENT SYSTEM
+    </div>
+
+</main>
+
+<!-- =========================
+     หน้าสำหรับส่งให้ลูกค้า
+========================= -->
+
+<section id="paymentView" class="panel" hidden>
+
+    <span class="butterfly b1">🦋</span>
+    <span class="butterfly b2">✧</span>
+    <span class="butterfly b3">🦋</span>
+
+    <img src="logo.png" class="logo" alt="Phutchuu Logo"
+         onerror="this.hidden=true">
+
+    <h1 class="brand">BOOST RANK VALORANT</h1>
+
+    <div class="byline">by Phutchuu</div>
+
+    <div class="eyebrow">
+        PAYMENT REQUEST
+    </div>
+
+    <div class="line"></div>
+
+    <div class="amount-label">
+        ยอดชำระเงิน / TOTAL PAYMENT
+    </div>
+
+    <div class="amount" id="displayAmount">
+        ฿ 0.00
+    </div>
+
+    <!-- QR Code -->
+
+    <div class="qr-card">
+
+        <div class="qr-heading">
+            THAI QR PAYMENT
+        </div>
+
+        <div class="qr-subheading">
+            PromptPay
+        </div>
+
+        <div class="qr-wrap">
+
+            <div id="qrcode"></div>
+
+            <div class="watermark">
+                QR นี้สำหรับโอนให้ร้าน<br>
+                BOOST RANK VALORANT<br>
+                by Phutchuu เท่านั้น
+            </div>
+
+        </div>
+
+        <div class="qr-note">
+            QR นี้สำหรับโอนเงินให้ร้าน<br>
+            Boost Rank Valorant by Phutchuu เท่านั้น
+        </div>
+
+    </div>
+
+    <div class="scan-text">
+        สแกนผ่านแอปธนาคารและตรวจสอบยอดก่อนโอน
+    </div>
+
+    <!-- แจ้งส่งสลิป -->
+
+    <div class="slip-box">
+
+        <div class="slip-title">
+            ♡ แจ้งหลักฐานการชำระเงิน
+        </div>
+
+        หากชำระเงินเรียบร้อยแล้ว<br>
+        กรุณาส่งสลิปให้ทางร้านเพื่อตรวจสอบยอด<br>
+        ขอบคุณครับ/ค่ะ
+
+    </div>
+
+    <!-- เงื่อนไข -->
+
+    <div class="terms">
+
+        <div class="terms-title">
+            ✦ หมายเหตุและเงื่อนไข
+        </div>
+
+        <p>
+            กรุณาตรวจสอบรายละเอียดก่อนชำระเงิน
+            หากชำระเงินแล้วและลูกค้าขอยกเลิกบริการ
+            หรือเปลี่ยนใจ ทางร้านขอสงวนสิทธิ์ไม่คืนเงิน
+            ทุกกรณี เว้นแต่เป็นความผิดของทางร้าน
+            หรือกรณีที่กฎหมายกำหนด
+        </p>
+
+    </div>
+
+    <div class="footer">
+        THANK YOU FOR YOUR SUPPORT ♡
+    </div>
+
+    <!-- ปุ่มเหล่านี้จะถูกซ่อนตอนแคป -->
+
+    <div class="actions">
+
+        <button id="backButton">
+            ← สร้างยอดใหม่
+        </button>
+
+        <button id="captureButton">
+            โหมดแคปหน้าจอ
+        </button>
+
+    </div>
+
+</section>
+
+<script>
+
+/* =========================
+   ตั้งค่าหมายเลขพร้อมเพย์
+========================= */
+
+const PROMPTPAY_PHONE = "0991301221";
+
+const setupView = document.getElementById("setupView");
+const paymentView = document.getElementById("paymentView");
+const amountInput = document.getElementById("amountInput");
+const errorMessage = document.getElementById("errorMessage");
+const qrContainer = document.getElementById("qrcode");
+
+/* =========================
+   สร้างข้อมูล EMV TLV
+========================= */
+
+function tlv(id, value) {
+
+    value = String(value);
+
+    return id
+        + String(value.length).padStart(2, "0")
+        + value;
+
+}
+
+/* =========================
+   คำนวณ CRC16-CCITT
+   สำหรับมาตรฐาน QR Payment
+========================= */
+
+function crc16(data) {
+
+    let crc = 0xFFFF;
+
+    for (let i = 0; i < data.length; i++) {
+
+        crc ^= data.charCodeAt(i) << 8;
+
+        for (let j = 0; j < 8; j++) {
+
+            if (crc & 0x8000) {
+
+                crc = (crc << 1) ^ 0x1021;
+
+            } else {
+
+                crc <<= 1;
+
+            }
+
+            crc &= 0xFFFF;
+
+        }
+
+    }
+
+    return crc
+        .toString(16)
+        .toUpperCase()
+        .padStart(4, "0");
+
+}
+
+/* =========================
+   สร้าง PromptPay Payload
+   พร้อมระบุจำนวนเงิน
+========================= */
+
+function createPromptPayPayload(phone, amount) {
+
+    const cleanPhone = phone.replace(/\D/g, "");
+
+    if (!/^0\d{9}$/.test(cleanPhone)) {
+        throw new Error("หมายเลขพร้อมเพย์ไม่ถูกต้อง");
+    }
+
+    const internationalPhone =
+        "0066" + cleanPhone.substring(1);
+
+    const merchantInfo =
+        tlv("00", "A000000677010111") +
+        tlv("01", internationalPhone);
+
+    let payload =
+        tlv("00", "01") +
+        tlv("01", "12") +
+        tlv("29", merchantInfo) +
+        tlv("53", "764") +
+        tlv("54", amount.toFixed(2)) +
+        tlv("58", "TH") +
+        "6304";
+
+    return payload + crc16(payload);
+
+}
+
+/* =========================
+   สร้าง QR Code
+========================= */
+
+function generatePayment(event) {
+
+    event.preventDefault();
+
+    errorMessage.textContent = "";
+
+    const rawAmount = amountInput.value.trim();
+    const amount = Number(rawAmount);
+
+    if (
+        !rawAmount ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        amount > 999999.99 ||
+        !/^\d+(\.\d{1,2})?$/.test(rawAmount)
+    ) {
+
+        errorMessage.textContent =
+            "กรุณาระบุยอดเงินให้ถูกต้อง ไม่เกิน 2 ตำแหน่งทศนิยม";
+
+        return;
+
+    }
+
+    try {
+
+        if (typeof QRCode === "undefined") {
+            throw new Error(
+                "โหลดระบบ QR ไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรช"
+            );
+        }
+
+        const payload = createPromptPayPayload(
+            PROMPTPAY_PHONE,
+            amount
+        );
+
+        qrContainer.innerHTML = "";
+
+        new QRCode(qrContainer, {
+
+            text: payload,
+            width: 360,
+            height: 360,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+
+            // ระดับแก้ไขข้อผิดพลาดสูง
+            correctLevel: QRCode.CorrectLevel.H
+
+        });
+
+        document.getElementById("displayAmount")
+            .textContent = "฿ " + amount.toLocaleString(
+                "en-US",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+
+        setupView.hidden = true;
+        paymentView.hidden = false;
+
+        document.activeElement?.blur();
+
+        window.scrollTo(0, 0);
+
+    } catch (error) {
+
+        qrContainer.innerHTML = "";
+
+        errorMessage.textContent =
+            error.message || "ไม่สามารถสร้าง QR ได้";
+
+    }
+
+}
+
+/* =========================
+   กลับไปหน้ากรอกยอดเงิน
+========================= */
+
+function resetPayment() {
+
+    document.body.classList.remove("capture-mode");
+
+    paymentView.hidden = true;
+    setupView.hidden = false;
+
+    qrContainer.innerHTML = "";
+    amountInput.value = "";
+    errorMessage.textContent = "";
+
+    window.scrollTo(0, 0);
+
+}
+
+/* =========================
+   โหมดแคปหน้าจอ
+   ซ่อนปุ่มทั้งหมด
+========================= */
+
+function enableCaptureMode() {
+
+    document.body.classList.add("capture-mode");
+
+    document.activeElement?.blur();
+
+    window.scrollTo(0, 0);
+
+}
+
+/* แตะพื้นที่ใบชำระเงิน
+   เพื่อออกจากโหมดแคป */
+
+paymentView.addEventListener("click", function(event) {
+
+    if (
+        document.body.classList.contains("capture-mode") &&
+        !event.target.closest("button")
+    ) {
+
+        document.body.classList.remove("capture-mode");
+
+    }
+
+});
+
+/* รองรับปุ่ม Escape บนคอม */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        document.body.classList.remove("capture-mode");
+
+    }
+
+});
+
+/* เชื่อมปุ่มกับระบบ */
+
+document.getElementById("paymentForm")
+    .addEventListener("submit", generatePayment);
+
+document.getElementById("backButton")
+    .addEventListener("click", resetPayment);
+
+document.getElementById("captureButton")
+    .addEventListener("click", enableCaptureMode);
+
+</script>
+
+</body>
+</html>
