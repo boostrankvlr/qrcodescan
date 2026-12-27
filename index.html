@@ -1,0 +1,1848 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170c29">
+
+<title>Phutchuu Payment Studio</title>
+
+<link rel="icon" href="./logo.PNG">
+
+<!-- ฟอนต์สไตล์เกมมิ่ง -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+<!-- ระบบ QR Code -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
+<style>
+
+/* =================================
+   01 : ธีมหลัก
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:root {
+    color-scheme: dark;
+    --pink: #ffd2f7;
+    --purple: #c49aff;
+}
+
+body {
+    margin: 0;
+    background: #170c29;
+    color: #fff5ff;
+    font-family: "Chakra Petch", sans-serif;
+    overflow-x: hidden;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+/* =================================
+   02 : พื้นหลัง Clove
+================================= */
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            135deg,
+            #130a26aa,
+            #170a2ce0
+        ),
+        url("./clove.PNG") center/cover;
+
+    pointer-events: none;
+}
+
+/* =================================
+   03 : ดาวและผีเสื้อเคลื่อนไหว
+================================= */
+
+#particles {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.star,
+.butterfly {
+    position: absolute;
+
+    color: #ffe4ff;
+
+    text-shadow:
+        0 0 8px white,
+        0 0 18px #db86ff;
+
+    animation: twinkle 3s infinite ease-in-out;
+}
+
+.butterfly {
+    animation: fly 7s infinite ease-in-out;
+
+    filter:
+        drop-shadow(0 0 9px #e9aaff);
+}
+
+@keyframes twinkle {
+
+    0%, 100% {
+        opacity: .15;
+        transform: scale(.65);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.4) rotate(20deg);
+    }
+
+}
+
+@keyframes fly {
+
+    0%, 100% {
+        transform:
+            translate(0, 0)
+            rotate(-12deg);
+    }
+
+    50% {
+        transform:
+            translate(22px, -25px)
+            rotate(15deg);
+    }
+
+}
+
+@keyframes shine {
+
+    0% {
+        left: -70%;
+    }
+
+    65%, 100% {
+        left: 150%;
+    }
+
+}
+
+/* =================================
+   04 : หน้ากรอกยอดเงิน
+================================= */
+
+#setup {
+    position: relative;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: grid;
+    place-items: center;
+
+    padding: 20px;
+}
+
+.panel {
+    width: min(100%, 420px);
+
+    padding: 24px;
+
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        #41265dec,
+        #160d29f5
+    );
+
+    border: 1px solid #edc7ff;
+
+    box-shadow:
+        0 0 45px #b775ef60;
+
+    clip-path: polygon(
+        0 18px,
+        18px 0,
+        100% 0,
+        100% calc(100% - 18px),
+        calc(100% - 18px) 100%,
+        0 100%
+    );
+}
+
+/* โลโก้ร้านแบบเต็มรูป */
+
+.logo {
+    display: block;
+
+    width: min(260px, 100%);
+    height: 112px;
+
+    object-fit: contain;
+
+    margin: auto;
+
+    filter:
+        drop-shadow(0 0 12px #e6aaff);
+}
+
+h1 {
+    font-size: 23px;
+    margin: 8px 0 24px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+/* =================================
+   05 : ช่องกรอกยอดเงิน
+================================= */
+
+input {
+    width: 100%;
+
+    text-align: center;
+
+    background: #12091f;
+
+    color: white;
+
+    border: 1px solid #c39ce9;
+    border-radius: 8px;
+
+    padding: 12px;
+
+    font-family: Rajdhani, sans-serif;
+
+    font-size: 36px;
+    font-weight: 700;
+}
+
+input:focus {
+    outline: 2px solid #e8baff;
+}
+
+/* =================================
+   06 : ปุ่มโฮโลแกรม
+================================= */
+
+.primary,
+.secondary {
+    position: relative;
+
+    overflow: hidden;
+
+    width: 100%;
+
+    min-height: 44px;
+
+    border-radius: 8px;
+
+    padding: 10px;
+
+    font-weight: 700;
+}
+
+.primary {
+    background: linear-gradient(
+        110deg,
+        #c79aff,
+        #ffd2f7,
+        #b9edff
+    );
+
+    color: #301744;
+
+    border: 0;
+
+    box-shadow:
+        0 0 18px #df93ff66;
+}
+
+.primary:after {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: -70%;
+
+    height: 100%;
+    width: 50%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ffffffaa,
+        transparent
+    );
+
+    transform: skewX(-20deg);
+
+    animation: shine 3s infinite;
+
+    pointer-events: none;
+}
+
+#setup .primary {
+    margin-top: 14px;
+}
+
+.secondary {
+    background: #231332e8;
+
+    color: #f7deff;
+
+    border: 1px solid #bf98df;
+
+    font-size: 13px;
+}
+
+#error,
+#status {
+    font-size: 12px;
+    line-height: 1.4;
+
+    margin: 0;
+
+    color: #ffd0e4;
+}
+
+#error:not(:empty) {
+    margin-top: 12px;
+}
+
+/* =================================
+   07 : หน้าผลลัพธ์
+
+   จัดให้เห็นภาพครบภายในหน้าจอ
+================================= */
+
+#result {
+    position: relative;
+
+    height: 100vh;
+    height: 100dvh;
+
+    display: grid;
+
+    grid-template-rows:
+        minmax(0, 1fr) auto;
+
+    gap: 8px;
+
+    padding:
+        8px 10px
+        max(8px, env(safe-area-inset-bottom));
+}
+
+#stage {
+    position: relative;
+
+    min-height: 0;
+    min-width: 0;
+
+    overflow: hidden;
+}
+
+#art {
+    position: absolute;
+
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    min-height: 0;
+
+    object-fit: contain;
+
+    filter:
+        drop-shadow(0 0 12px #e4a4ff66);
+}
+
+/* ปุ่มเจ้าของร้าน */
+
+.controls {
+    width: min(100%, 420px);
+
+    margin: auto;
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 6px;
+}
+
+.controls .primary,
+#status {
+    grid-column: 1 / -1;
+}
+
+#status {
+    text-align: center;
+
+    min-height: 17px;
+}
+
+/* =================================
+   08 : โหมดเต็มหน้าจอ
+================================= */
+
+body.capture #result {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+body.capture .controls,
+body.capture #particles {
+    display: none;
+}
+
+/* =================================
+   09 : รองรับ PC
+================================= */
+
+@media (min-width: 850px) {
+
+    #result {
+        max-width: 1000px;
+
+        margin: auto;
+
+        grid-template-columns:
+            minmax(0, 1fr) 245px;
+
+        grid-template-rows:
+            minmax(0, 1fr);
+
+        gap: 20px;
+
+        padding: 14px;
+    }
+
+    .controls {
+        grid-template-columns: 1fr;
+
+        align-self: center;
+    }
+
+    body.capture #result {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- พื้นหลังและประกาย -->
+
+<div class="backdrop"></div>
+
+<div id="particles" aria-hidden="true"></div>
+
+<!-- =================================
+     หน้าที่ 1 : กรอกยอดเงิน
+================================= -->
+
+<main id="setup">
+
+    <section class="panel">
+
+        <img
+            src="./logo.PNG"
+            class="logo"
+            alt="Boost Rank by Phutchuu"
+        >
+
+        <h1>
+            สร้าง QR ชำระเงิน
+        </h1>
+
+        <form id="paymentForm">
+
+            <label for="amountInput">
+                ยอดชำระเงิน (บาท)
+            </label>
+
+            <input
+                id="amountInput"
+                type="number"
+                inputmode="decimal"
+                min="0.01"
+                max="999999.99"
+                step="0.01"
+                placeholder="0.00"
+                required
+            >
+
+            <button
+                class="primary"
+                id="generate"
+                type="submit"
+            >
+                ✦ สร้าง QR Code ✦
+            </button>
+
+            <p id="error" role="alert"></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<!-- =================================
+     หน้าที่ 2 : ใบชำระเงิน
+================================= -->
+
+<section id="result" hidden>
+
+    <div id="stage">
+
+        <canvas
+            id="art"
+            width="1080"
+            height="1920"
+            aria-label="ใบชำระเงิน PromptPay"
+        ></canvas>
+
+    </div>
+
+    <!-- ปุ่มไม่ติดไปในภาพ -->
+
+    <div class="controls">
+
+        <button
+            id="save"
+            class="primary"
+            disabled
+        >
+            ♡ บันทึกรูปภาพ ♡
+        </button>
+
+        <button
+            id="capture"
+            class="secondary"
+        >
+            เต็มหน้าจอ
+        </button>
+
+        <button
+            id="back"
+            class="secondary"
+        >
+            ← สร้างยอดใหม่
+        </button>
+
+        <p id="status" role="status"></p>
+
+    </div>
+
+</section>
+
+<script>
+
+/* =================================
+   01 : ตั้งค่าพร้อมเพย์
+================================= */
+
+const PHONE = "0991301221";
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("art");
+
+const ctx = canvas.getContext("2d");
+
+let paymentFile = null;
+
+let generation = 0;
+
+/* =================================
+   02 : ดาววิบวับและผีเสื้อ
+================================= */
+
+for (let i = 0; i < 70; i++) {
+
+    const s = document.createElement("span");
+
+    s.className =
+        i < 60 ? "star" : "butterfly";
+
+    s.textContent =
+        i < 60
+            ? ["✧", "✦", "⋆", "·"][i % 4]
+            : "🦋";
+
+    s.style.left =
+        Math.random() * 94 + "%";
+
+    s.style.top =
+        Math.random() * 96 + "%";
+
+    s.style.fontSize = (
+        i < 60
+            ? 8 + Math.random() * 12
+            : 19 + Math.random() * 14
+    ) + "px";
+
+    s.style.animationDelay =
+        -Math.random() * 6 + "s";
+
+    $("particles").append(s);
+
+}
+
+/* =================================
+   03 : สร้าง PromptPay Payload
+================================= */
+
+function tlv(id, v) {
+
+    v = String(v);
+
+    return id +
+        String(v.length).padStart(2, "0") +
+        v;
+
+}
+
+function crc16(s) {
+
+    let crc = 0xFFFF;
+
+    for (const ch of s) {
+
+        crc ^= ch.charCodeAt(0) << 8;
+
+        for (let i = 0; i < 8; i++) {
+
+            crc = (
+                (crc << 1) ^
+                ((crc & 0x8000) ? 0x1021 : 0)
+            ) & 0xFFFF;
+
+        }
+
+    }
+
+    return crc
+        .toString(16)
+        .toUpperCase()
+        .padStart(4, "0");
+
+}
+
+function payload(amount) {
+
+    const merchant =
+
+        tlv("00", "A000000677010111") +
+
+        tlv("01", "0066" + PHONE.slice(1));
+
+    const s =
+
+        tlv("00", "01") +
+
+        tlv("01", "12") +
+
+        tlv("29", merchant) +
+
+        tlv("53", "764") +
+
+        tlv("54", amount) +
+
+        tlv("58", "TH") +
+
+        "6304";
+
+    return s + crc16(s);
+
+}
+
+/* =================================
+   04 : โหลดรูปโลโก้และ Clove
+================================= */
+
+function loadImage(src) {
+
+    return new Promise((resolve, reject) => {
+
+        const im = new Image();
+
+        im.onload = () => resolve(im);
+
+        im.onerror = () => reject(
+            Error("ไม่พบไฟล์ " + src)
+        );
+
+        im.src = src;
+
+    });
+
+}
+
+async function loadAssets() {
+
+    const [logo, bg] = await Promise.all([
+
+        loadImage("./logo.PNG"),
+
+        loadImage("./clove.PNG")
+
+    ]);
+
+    if (document.fonts) {
+
+        await Promise.allSettled([
+
+            document.fonts.load(
+                '700 34px Rajdhani'
+            ),
+
+            document.fonts.load(
+                '600 12px "Chakra Petch"',
+                'ชำระเงิน'
+            ),
+
+            document.fonts.load(
+                '700 12px "Chakra Petch"',
+                'หมายเหตุ'
+            )
+
+        ]);
+
+    }
+
+    return { logo, bg };
+
+}
+
+/* =================================
+   05 : สร้างกรอบตัดมุม
+================================= */
+
+function angular(x, y, w, h, cut) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(x + cut, y);
+
+    ctx.lineTo(x + w, y);
+
+    ctx.lineTo(x + w, y + h - cut);
+
+    ctx.lineTo(x + w - cut, y + h);
+
+    ctx.lineTo(x, y + h);
+
+    ctx.lineTo(x, y + cut);
+
+    ctx.closePath();
+
+}
+
+function frame(
+    x, y, w, h,
+    cut, fill, stroke,
+    glow = 0
+) {
+
+    ctx.save();
+
+    angular(x, y, w, h, cut);
+
+    ctx.fillStyle = fill;
+
+    ctx.fill();
+
+    ctx.strokeStyle = stroke;
+
+    ctx.lineWidth = 1.2;
+
+    ctx.shadowColor = "#e1a1ff";
+
+    ctx.shadowBlur = glow;
+
+    ctx.stroke();
+
+    ctx.restore();
+
+}
+
+/* =================================
+   06 : ฟังก์ชันสำหรับวาดข้อความ
+================================= */
+
+function text(
+    t, x, y,
+    size = 12,
+    color = "#fff5ff",
+    weight = 600,
+    font = "Chakra Petch",
+    maxWidth = 320
+) {
+
+    ctx.save();
+
+    ctx.font =
+        weight + " " +
+        size + 'px "' +
+        font + '", sans-serif';
+
+    ctx.fillStyle = color;
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+        t, x, y, maxWidth
+    );
+
+    ctx.restore();
+
+}
+
+/* วาดรูปโดยรักษาสัดส่วน */
+
+function contain(im, x, y, w, h) {
+
+    const s = Math.min(
+        w / im.width,
+        h / im.height
+    );
+
+    ctx.drawImage(
+        im,
+        x + (w - im.width * s) / 2,
+        y + (h - im.height * s) / 2,
+        im.width * s,
+        im.height * s
+    );
+
+}
+
+/* =================================
+   07 : วาดดาวเรืองแสงบนภาพ
+================================= */
+
+function star(x, y, r) {
+
+    ctx.save();
+
+    ctx.translate(x, y);
+
+    ctx.fillStyle = "#fff2ff";
+
+    ctx.shadowColor = "#e9a2ff";
+
+    ctx.shadowBlur = 12;
+
+    ctx.beginPath();
+
+    ctx.moveTo(0, -r);
+
+    ctx.quadraticCurveTo(
+        r * .16, -r * .16, r, 0
+    );
+
+    ctx.quadraticCurveTo(
+        r * .16, r * .16, 0, r
+    );
+
+    ctx.quadraticCurveTo(
+        -r * .16, r * .16, -r, 0
+    );
+
+    ctx.quadraticCurveTo(
+        -r * .16, -r * .16, 0, -r
+    );
+
+    ctx.fill();
+
+    ctx.restore();
+
+}
+
+/* =================================
+   08 : วาดผีเสื้อโฮโลแกรม
+
+   ผีเสื้อจะติดไปกับภาพ PNG
+   ไม่ขึ้นกับ Emoji ของแต่ละเครื่อง
+================================= */
+
+function butterfly(x, y, size, angle) {
+
+    ctx.save();
+
+    ctx.translate(x, y);
+
+    ctx.rotate(angle);
+
+    ctx.scale(size / 24, size / 24);
+
+    const g = ctx.createLinearGradient(
+        -13, -12, 13, 11
+    );
+
+    g.addColorStop(0, "#a9ecff");
+
+    g.addColorStop(.48, "#d6a1ff");
+
+    g.addColorStop(1, "#ff92d9");
+
+    ctx.fillStyle = g;
+
+    ctx.strokeStyle = "#fce6ff";
+
+    ctx.lineWidth = .65;
+
+    ctx.shadowColor = "#d59bff";
+
+    ctx.shadowBlur = 7;
+
+    for (const side of [-1, 1]) {
+
+        ctx.save();
+
+        ctx.scale(side, 1);
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, 0);
+
+        ctx.bezierCurveTo(
+            3, -12,
+            12, -14,
+            13, -7
+        );
+
+        ctx.bezierCurveTo(
+            15, -2,
+            7, 3,
+            2, 3
+        );
+
+        ctx.bezierCurveTo(
+            12, 3,
+            12, 12,
+            6, 10
+        );
+
+        ctx.quadraticCurveTo(
+            2, 9,
+            0, 0
+        );
+
+        ctx.fill();
+
+        ctx.stroke();
+
+        ctx.restore();
+
+    }
+
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = "#4a2469";
+
+    ctx.fillRect(
+        -.8, -5, 1.6, 12
+    );
+
+    ctx.restore();
+
+}
+
+/* =================================
+   09 : วาด QR Code ความละเอียดสูง
+
+   Error Correction Level H
+   ขอบขาว 4 โมดูล
+================================= */
+
+function drawQR(amount, x, y, size) {
+
+    if (typeof qrcode === "undefined") {
+
+        throw Error(
+            "โหลดระบบ QR ไม่สำเร็จ กรุณารีเฟรช"
+        );
+
+    }
+
+    const qr = qrcode(0, "H");
+
+    qr.addData(payload(amount));
+
+    qr.make();
+
+    const n = qr.getModuleCount();
+
+    const k = Math.floor(
+        size * 3 / (n + 8)
+    );
+
+    const side = (n + 8) * k;
+
+    const px = Math.round(
+        (x + size / 2) * 3 - side / 2
+    );
+
+    const py = Math.round(
+        (y + size / 2) * 3 - side / 2
+    );
+
+    ctx.save();
+
+    ctx.setTransform(
+        1, 0, 0, 1, 0, 0
+    );
+
+    ctx.fillStyle = "#fff";
+
+    ctx.fillRect(
+        px, py, side, side
+    );
+
+    ctx.fillStyle = "#08080c";
+
+    for (let r = 0; r < n; r++) {
+
+        for (let c = 0; c < n; c++) {
+
+            if (qr.isDark(r, c)) {
+
+                ctx.fillRect(
+
+                    px + (c + 4) * k,
+
+                    py + (r + 4) * k,
+
+                    k,
+
+                    k
+
+                );
+
+            }
+
+        }
+
+    }
+
+    ctx.restore();
+
+    /* ลายน้ำตรงกลาง QR
+       ไม่ทับมุมจับตำแหน่ง */
+
+    ctx.save();
+
+    ctx.beginPath();
+
+    ctx.rect(
+        x + size * .21,
+        y + size * .35,
+        size * .58,
+        size * .30
+    );
+
+    ctx.clip();
+
+    ctx.translate(
+        x + size / 2,
+        y + size / 2
+    );
+
+    ctx.rotate(-.09);
+
+    ctx.globalAlpha = .32;
+
+    text(
+        "QR นี้สำหรับโอนให้ร้าน",
+        0, -10, 7.5,
+        "#b34bc8", 700,
+        "Chakra Petch",
+        size * .55
+    );
+
+    text(
+        "BOOST RANK VALORANT",
+        0, 0, 8.5,
+        "#b34bc8", 700,
+        "Rajdhani",
+        size * .55
+    );
+
+    text(
+        "BY PHUTCHUU เท่านั้น",
+        0, 10, 7.5,
+        "#b34bc8", 700,
+        "Chakra Petch",
+        size * .55
+    );
+
+    ctx.restore();
+
+}
+
+/* =================================
+   10 : วาดใบชำระเงินทั้งหมด
+
+   ขนาด 1080 x 1920
+   ใช้ Canvas เดียวกับภาพตัวอย่าง
+================================= */
+
+function render(amount, { logo, bg }) {
+
+    ctx.setTransform(
+        3, 0, 0, 3, 0, 0
+    );
+
+    ctx.clearRect(
+        0, 0, 360, 640
+    );
+
+    ctx.fillStyle = "#190e30";
+
+    ctx.fillRect(
+        0, 0, 360, 640
+    );
+
+    /* ============================
+       พื้นหลัง Clove
+
+       เลื่อนลง 60px เพื่อเปิด
+       พื้นที่ใบหน้าตัวละคร
+    ============================ */
+
+    const s = Math.max(
+        360 / bg.width,
+        640 / bg.height
+    );
+
+    ctx.drawImage(
+        bg,
+        0, 0,
+        bg.width, 1,
+        (360 - bg.width * s) / 2,
+        0,
+        bg.width * s,
+        60
+    );
+
+    ctx.drawImage(
+        bg,
+        (360 - bg.width * s) / 2,
+        60,
+        bg.width * s,
+        bg.height * s
+    );
+
+    const shade =
+        ctx.createLinearGradient(
+            0, 0, 0, 640
+        );
+
+    shade.addColorStop(
+        0,
+        "#180b2b"
+    );
+
+    shade.addColorStop(
+        .17,
+        "#180b2b55"
+    );
+
+    shade.addColorStop(
+        .52,
+        "#180b2b0d"
+    );
+
+    shade.addColorStop(
+        .76,
+        "#180b2b08"
+    );
+
+    shade.addColorStop(
+        1,
+        "#130920b0"
+    );
+
+    ctx.fillStyle = shade;
+
+    ctx.fillRect(
+        0, 0, 360, 640
+    );
+
+    /* ============================
+       กรอบโฮโลแกรมรอบภาพ
+    ============================ */
+
+    const rim =
+        ctx.createLinearGradient(
+            0, 0, 360, 640
+        );
+
+    rim.addColorStop(
+        0, "#ffd5f7"
+    );
+
+    rim.addColorStop(
+        .5, "#a8e6ff"
+    );
+
+    rim.addColorStop(
+        1, "#cb83ff"
+    );
+
+    ctx.save();
+
+    angular(
+        4, 4, 352, 632, 16
+    );
+
+    ctx.strokeStyle = rim;
+
+    ctx.lineWidth = 2;
+
+    ctx.shadowColor = "#f0a8ff";
+
+    ctx.shadowBlur = 14;
+
+    ctx.stroke();
+
+    ctx.restore();
+
+    /* ดาวบนขอบใบชำระเงิน */
+
+    [
+        [24, 26, 5],
+        [332, 40, 6],
+        [31, 112, 4],
+        [331, 145, 5],
+        [32, 237, 6],
+        [329, 290, 5],
+        [30, 385, 7],
+        [326, 410, 6],
+        [41, 474, 5],
+        [318, 485, 4],
+        [26, 620, 4],
+        [333, 622, 4]
+    ].forEach(p => star(...p));
+
+    /* ============================
+       โลโก้ร้าน
+    ============================ */
+
+    ctx.save();
+
+    ctx.shadowColor = "#c78bff";
+
+    ctx.shadowBlur = 12;
+
+    contain(
+        logo,
+        46, 7,
+        268, 54
+    );
+
+    ctx.restore();
+
+    /* ============================
+       กรอบยอดชำระเงิน
+    ============================ */
+
+    frame(
+        69, 65,
+        222, 48,
+        10,
+        "#190d2eea",
+        rim,
+        10
+    );
+
+    text(
+        "ยอดชำระเงิน",
+        180, 76, 11,
+        "#ffe0fa", 600
+    );
+
+    text(
+
+        "฿ " +
+
+        Number(amount).toLocaleString(
+
+            "en-US",
+
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+
+        ),
+
+        180, 96, 33,
+
+        "#ffd1f7",
+
+        700,
+
+        "Rajdhani",
+
+        207
+
+    );
+
+    /* ผีเสื้อเกาะกรอบยอดเงิน */
+
+    butterfly(
+        68, 69, 24, -.4
+    );
+
+    butterfly(
+        290, 109, 26, .4
+    );
+
+    /* ============================
+       QR Code
+
+       ขยับขึ้นจากเวอร์ชันเดิม
+    ============================ */
+
+    frame(
+        61, 119,
+        238, 212,
+        13,
+        "#fff",
+        rim,
+        12
+    );
+
+    text(
+        "PROMPTPAY",
+        180, 128, 15,
+        "#35204c",
+        700,
+        "Rajdhani"
+    );
+
+    drawQR(
+        amount,
+        99, 134, 162
+    );
+
+    /* ข้อความกำกับ QR */
+
+    text(
+        "QR นี้สำหรับชำระเงินให้ร้าน",
+        180, 299, 10.5,
+        "#672589", 700
+    );
+
+    text(
+        "BOOST RANK VALORANT",
+        180, 311, 13,
+        "#672589",
+        700,
+        "Rajdhani"
+    );
+
+    text(
+        "by Phutchuu เท่านั้น",
+        180, 322, 10.4,
+        "#672589", 600
+    );
+
+    /* ============================
+       ผีเสื้อเกาะกรอบ QR
+
+       อยู่ด้านนอกพื้นที่สแกน
+    ============================ */
+
+    butterfly(
+        60, 126, 29, -.55
+    );
+
+    butterfly(
+        300, 324, 31, .55
+    );
+
+    butterfly(
+        50, 313, 17, -.2
+    );
+
+    butterfly(
+        310, 165, 16, .3
+    );
+
+    /* ============================
+       เว้นพื้นที่ 332-491
+       ให้เห็นใบหน้า Clove
+    ============================ */
+
+    star(
+        105, 461, 5
+    );
+
+    star(
+        262, 447, 5
+    );
+
+    /* ============================
+       แจ้งตรวจสอบยอดและส่งสลิป
+    ============================ */
+
+    frame(
+        17, 494,
+        326, 42,
+        9,
+        "#1b0d32ef",
+        "#e6b4ff",
+        5
+    );
+
+    text(
+        "กรุณาตรวจสอบชื่อผู้รับและยอดเงินก่อนโอน",
+        180, 504, 10.6,
+        "#ffe5ff", 600
+    );
+
+    text(
+        "ชำระเงินแล้ว กรุณาส่งสลิปให้ทางร้าน",
+        180, 517, 11.4,
+        "#fff5ff", 700
+    );
+
+    text(
+        "ขอบคุณครับ/ค่ะ ♡",
+        180, 529, 10.4,
+        "#ffd1f7", 600
+    );
+
+    /* ============================
+       หมายเหตุและเงื่อนไข
+
+       แสดงครบทุกบรรทัด
+    ============================ */
+
+    frame(
+        17, 543,
+        326, 76,
+        9,
+        "#170c2bee",
+        "#b790ed",
+        5
+    );
+
+    text(
+        "✦ หมายเหตุ",
+        180, 554, 12.4,
+        "#ffd1f7", 700
+    );
+
+    text(
+        "กรณีลูกค้ายกเลิกบริการหลังชำระเงิน",
+        180, 569, 11.4,
+        "#fff5ff", 600
+    );
+
+    text(
+        "ทางร้านขอสงวนสิทธิ์ไม่คืนเงินทุกกรณี",
+        180, 583, 11.4,
+        "#fff5ff", 600
+    );
+
+    text(
+        "เว้นแต่เป็นความผิดของร้าน",
+        180, 597, 11.4,
+        "#fff5ff", 600
+    );
+
+    text(
+        "หรือกรณีที่กฎหมายกำหนด",
+        180, 610, 11.4,
+        "#fff5ff", 600
+    );
+
+    /* ข้อความท้ายภาพ */
+
+    text(
+        "THANK YOU FOR YOUR SUPPORT",
+        180, 628, 10,
+        "#f9d8ff",
+        700,
+        "Rajdhani"
+    );
+
+}
+
+/* =================================
+   11 : สร้างใบชำระเงิน
+
+   บันทึก PNG จาก Canvas โดยตรง
+================================= */
+
+$("paymentForm").onsubmit = async e => {
+
+    e.preventDefault();
+
+    $("error").textContent = "";
+
+    const raw =
+        $("amountInput").value.trim();
+
+    const n = Number(raw);
+
+    if (
+
+        !/^\d+(\.\d{1,2})?$/.test(raw) ||
+
+        !Number.isFinite(n) ||
+
+        n <= 0 ||
+
+        n > 999999.99
+
+    ) {
+
+        $("error").textContent =
+            "กรุณากรอกยอดเงินให้ถูกต้อง";
+
+        return;
+
+    }
+
+    const id = ++generation;
+
+    const amount = n.toFixed(2);
+
+    paymentFile = null;
+
+    $("generate").disabled = true;
+
+    try {
+
+        const assets = await loadAssets();
+
+        if (id !== generation) return;
+
+        render(
+            amount,
+            assets
+        );
+
+        canvas.setAttribute(
+            "aria-label",
+            "ใบชำระเงินยอด " + amount + " บาท"
+        );
+
+        document.activeElement?.blur();
+
+        $("setup").hidden = true;
+
+        $("result").hidden = false;
+
+        $("save").disabled = true;
+
+        $("status").textContent =
+            "กำลังเตรียมรูปภาพ...";
+
+        window.scrollTo(0, 0);
+
+        const blob = await new Promise(
+
+            (resolve, reject) =>
+
+                canvas.toBlob(
+
+                    b => b
+
+                        ? resolve(b)
+
+                        : reject(
+                            Error("สร้าง PNG ไม่สำเร็จ")
+                        ),
+
+                    "image/png"
+
+                )
+
+        );
+
+        if (id !== generation) return;
+
+        paymentFile = new File(
+
+            [blob],
+
+            "Phutchuu-Payment-" +
+            amount +
+            ".png",
+
+            {
+                type: "image/png"
+            }
+
+        );
+
+        $("save").disabled = false;
+
+        $("status").textContent =
+            "พร้อมบันทึกรูปภาพ";
+
+    } catch (err) {
+
+        if (id !== generation) return;
+
+        $(
+            $("result").hidden
+                ? "error"
+                : "status"
+        ).textContent =
+
+            err.message ||
+
+            "สร้างรูปไม่สำเร็จ";
+
+    } finally {
+
+        if (id === generation) {
+
+            $("generate").disabled = false;
+
+        }
+
+    }
+
+};
+
+/* =================================
+   12 : ดาวน์โหลดรูป PNG
+================================= */
+
+function download(file) {
+
+    const url =
+        URL.createObjectURL(file);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+    a.download = file.name;
+
+    document.body.append(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(
+
+        () => URL.revokeObjectURL(url),
+
+        60000
+
+    );
+
+}
+
+/* =================================
+   13 : บันทึกรูปเข้าเครื่อง
+
+   iPhone : เมนูแชร์ / บันทึกรูป
+   Android : ดาวน์โหลด PNG
+   PC : ดาวน์โหลด PNG
+================================= */
+
+$("save").onclick = async () => {
+
+    if (!paymentFile) return;
+
+    const file = paymentFile;
+
+    const apple =
+
+        /iPhone|iPad|iPod/i.test(
+            navigator.userAgent
+        ) ||
+
+        (
+            navigator.platform === "MacIntel" &&
+            navigator.maxTouchPoints > 1
+        );
+
+    if (
+
+        apple &&
+
+        navigator.share &&
+
+        navigator.canShare
+
+    ) {
+
+        try {
+
+            if (
+
+                navigator.canShare({
+
+                    files: [file]
+
+                })
+
+            ) {
+
+                await navigator.share({
+
+                    files: [file]
+
+                });
+
+                return;
+
+            }
+
+        } catch (e) {
+
+            if (e.name === "AbortError") {
+
+                return;
+
+            }
+
+        }
+
+    }
+
+    download(file);
+
+    $("status").textContent =
+
+        "เปิดรูป PNG จากไฟล์ดาวน์โหลด";
+
+};
+
+/* =================================
+   14 : โหมดเต็มหน้าจอ
+================================= */
+
+function toggleCapture(active) {
+
+    document.body.classList.toggle(
+
+        "capture",
+
+        active
+
+    );
+
+}
+
+$("capture").onclick = () =>
+
+    toggleCapture(true);
+
+/* แตะรูปเพื่อแสดงปุ่มกลับมา */
+
+canvas.onclick = () =>
+
+    toggleCapture(false);
+
+/* ปุ่ม Escape สำหรับ PC */
+
+document.addEventListener(
+
+    "keydown",
+
+    e => {
+
+        if (e.key === "Escape") {
+
+            toggleCapture(false);
+
+        }
+
+    }
+
+);
+
+/* =================================
+   15 : กลับไปสร้างยอดใหม่
+================================= */
+
+$("back").onclick = () => {
+
+    generation++;
+
+    paymentFile = null;
+
+    toggleCapture(false);
+
+    $("result").hidden = true;
+
+    $("setup").hidden = false;
+
+    $("generate").disabled = false;
+
+    $("amountInput").value = "";
+
+    $("status").textContent = "";
+
+    $("error").textContent = "";
+
+};
+
+</script>
+
+</body>
+</html>
